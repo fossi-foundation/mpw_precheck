@@ -975,22 +975,30 @@ if BEOL
     mconnotace.not(li).output("ct.4", "ct.4 : mcon should covered by li")
     log("END: 67/44 (mcon)")
 
+    # In addition to the exposed wide edges, m1.3a, m2.3a, m3.3c and
+    # m4.5a cover gaps between extensions close to the wide region.
+    # Clip before selecting connected metal so a long wire does not carry
+    # the larger spacing requirement beyond the specified distance.
+    def wide_metal_spacing(metal, huge, other_edges, distance)
+        wide_edges = huge.edges.outside_part(metal.merged)
+        attached = (metal & huge.sized(distance)).merged.interacting(huge)
+        wide_edges.separation(other_edges, distance, euclidian) +
+            wide_edges.space(distance, euclidian) +
+            other_edges.space(distance, euclidian).interacting(attached)
+    end
+
     #   m1
     log("START: 68/20 (m1)")
     m1.width(0.14, euclidian).output("m1.1", "m1.1 : min. m1 width : 0.14um")
     huge_m1 = m1.sized(-1.5).sized(1.5).snap(0.005) & m1
     non_huge_m1 = m1.edges - huge_m1
-    huge_m1 = huge_m1.edges.outside_part(m1.merged)
 
     non_huge_m1.space(0.14, euclidian).output(
         "m1.2",
         "m1.2 : min. m1 spacing : 0.14um"
     )
 
-    (
-        huge_m1.separation(non_huge_m1, 0.28, euclidian) +
-            huge_m1.space(0.28, euclidian)
-    ).output("m1.3ab", "m1.3ab : min. 3um.m1 spacing m1 : 0.28um")
+    wide_metal_spacing(m1, huge_m1, non_huge_m1, 0.28).output("m1.3ab", "m1.3ab : min. 3um.m1 spacing m1 : 0.28um")
 
     #not_in_cell6 = layout(source.cell_obj).select("-s8cell_ee_plus_sseln_a", "-s8cell_ee_plus_sseln_b", "-s8cell_ee_plus_sselp_a", "-s8cell_ee_plus_sselp_b", "-s8fpls_pl8", "-s8fs_cmux4_fm")
     not_in_cell6 =
@@ -1138,7 +1146,6 @@ if BEOL
 
     huge_m2 = m2.sized(-1.5).sized(1.5).snap(0.005) & m2
     non_huge_m2 = m2.edges - huge_m2
-    huge_m2 = huge_m2.edges.outside_part(m2.merged)
     via_outside_periphery = via.not(areaid_ce)
 
     non_huge_m2.space(0.14, euclidian).output(
@@ -1146,10 +1153,7 @@ if BEOL
         "m2.2 : min. m2 spacing : 0.14um"
     )
 
-    (
-        huge_m2.separation(non_huge_m2, 0.28, euclidian) +
-            huge_m2.space(0.28, euclidian)
-    ).output("m2.3ab", "m2.3ab : min. 3um.m2 spacing m2 : 0.28um")
+    wide_metal_spacing(m2, huge_m2, non_huge_m2, 0.28).output("m2.3ab", "m2.3ab : min. 3um.m2 spacing m2 : 0.28um")
 
     m2.with_area(0..0.0676).output("m2.6", "m2.6 : min. m2 area : 0.0676um²")
     m2
@@ -1254,17 +1258,13 @@ if BEOL
 
     huge_m3 = m3.sized(-1.5).sized(1.5).snap(0.005) & m3
     non_huge_m3 = m3.edges - huge_m3
-    huge_m3 = huge_m3.edges.outside_part(m3.merged)
 
     non_huge_m3.space(0.3, euclidian).output(
         "m3.2",
         "m3.2 : min. m3 spacing : 0.3um"
     )
 
-    (
-        huge_m3.separation(non_huge_m3, 0.4, euclidian) +
-            huge_m3.space(0.4, euclidian)
-    ).output("m3.3cd", "m3.3cd : min. 3um.m3 spacing m3 : 0.4um")
+    wide_metal_spacing(m3, huge_m3, non_huge_m3, 0.4).output("m3.3cd", "m3.3cd : min. 3um.m3 spacing m3 : 0.4um")
     if FLOATING_MET
         m3.not_interacting(via2.or(via3)).output(
             "m3.x",
@@ -1340,7 +1340,6 @@ if BEOL
 
     huge_m4 = m4.sized(-1.5).sized(1.5).snap(0.005) & m4
     non_huge_m4 = m4.edges - huge_m4
-    huge_m4 = huge_m4.edges.outside_part(m4.merged)
 
     non_huge_m4.space(0.3, euclidian).output(
         "m4.2",
@@ -1349,10 +1348,7 @@ if BEOL
 
     m4.with_area(0..0.240).output("m4.4a", "m4.4a : min. m4 area : 0.240um²")
 
-    (
-        huge_m4.separation(non_huge_m4, 0.4, euclidian) +
-            huge_m4.space(0.4, euclidian)
-    ).output("m4.5ab", "m4.5ab : min. 3um.m4 spacing m4 : 0.4um")
+    wide_metal_spacing(m4, huge_m4, non_huge_m4, 0.4).output("m4.5ab", "m4.5ab : min. 3um.m4 spacing m4 : 0.4um")
     if FLOATING_MET
         m4.not_interacting(via3.or(via4)).output(
             "m4.x",
