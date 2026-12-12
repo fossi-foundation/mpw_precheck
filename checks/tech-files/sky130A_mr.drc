@@ -321,7 +321,9 @@ if FEOL
         "nwell.2a : min. nwell spacing (merged if less) : 1.27um"
     )
     nwell_interact = not_sram_nwell.and(not_io_nwell).merge
-    dnwell.enclosing(nwell_interact.holes, 1.03, euclidian).output(
+    # flat holes: the deep enclosing between dnwell and holes of the select()ed
+    # layout copies reports edges that do not exist on some layouts
+    dnwell.enclosing(nwell_interact.holes.flatten, 1.03, euclidian).output(
         "nwell.6",
         "nwell.6 : min enclosure of nwellHole by dnwell : 1.03um"
     )
